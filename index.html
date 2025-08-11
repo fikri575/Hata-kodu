@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#121212" />
+  <link rel="manifest" href="manifest.json">
+  <title>Hata Kod Çözücü</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    h1 {
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: none;
+      margin-bottom: 15px;
+      background-color: #1e1e1e;
+      color: #fff;
+    }
+    .result {
+      background-color: #1e1e1e;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+    .code {
+      color: #4cafef;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Hata Kod Çözücü</h1>
+  <input type="text" id="search" placeholder="Kod veya anahtar kelime ara..." />
+
+  <div id="results"></div>
+
+  <script>
+    const hataKodlari = [
+      { kod: "0x917", aciklama: "Hafıza okuma hatası" },
+      { kod: "0x922", aciklama: "Bağlantı zaman aşımı" },
+      { kod: "0xA12", aciklama: "CRC doğrulama hatası" },
+      { kod: "E101", aciklama: "Sensör veri hatası" },
+      { kod: "E404", aciklama: "Sunucu bulunamadı" },
+      { kod: "W202", aciklama: "Düşük pil uyarısı" }
+    ];
+
+    const searchInput = document.getElementById('search');
+    const resultsDiv = document.getElementById('results');
+
+    function normalize(str) {
+      return str.toLowerCase()
+        .replace(/ı/g, 'i')
+        .replace(/ş/g, 's')
+        .replace(/ç/g, 'c')
+        .replace(/ö/g, 'o')
+        .replace(/ü/g, 'u')
+        .replace(/ğ/g, 'g');
+    }
+
+    searchInput.addEventListener('input', () => {
+      const query = normalize(searchInput.value);
+      resultsDiv.innerHTML = '';
+      if (query.length === 0) return;
+      const filtered = hataKodlari.filter(item =>
+        normalize(item.kod).includes(query) ||
+        normalize(item.aciklama).includes(query)
+      );
+      if (filtered.length === 0) {
+        resultsDiv.innerHTML = "<p>Sonuç bulunamadı.</p>";
+      } else {
+        filtered.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'result';
+          div.innerHTML = `<div class="code">${item.kod}</div>${item.aciklama}`;
+          resultsDiv.appendChild(div);
+        });
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+</body>
+</html>
